@@ -48,7 +48,7 @@
           <div class="field"><label for="nftName">NFT name <b>*</b></label><input id="nftName" maxlength="100" placeholder="Give your creation a name"></div>
           <div class="field"><label for="description">Description <b>*</b></label><textarea id="description" maxlength="2000" rows="4" placeholder="Tell the story behind your work..."></textarea><div class="counter"><span>Help collectors understand your creation.</span><span id="descCount">0 / 2000</span></div></div>
           <div class="field"><label>Attributes <span class="optional">OPTIONAL</span></label><div id="attributes"></div><button id="addAttribute" class="add-attribute" type="button">＋ Add attribute</button></div>
-          <div class="field advanced"><label for="contractAddress">Collection contract <span class="optional">SEPOLIA</span></label><input id="contractAddress" spellcheck="false" placeholder="0x… contract address"><small>Paste the address of the deployed MintoraCollection contract. Deploy once; creators do not need to visit a contract tool.</small></div>
+          <div class="field advanced"><label for="contractAddress">Collection contract <span class="optional">ETHEREUM MAINNET</span></label><input id="contractAddress" spellcheck="false" placeholder="0x… contract address"><small>Paste the address of the deployed MintoraCollection contract. Deploy once; creators do not need to visit a contract tool.</small></div>
           <button id="mintBtn" class="mint-btn" disabled><span>Upload & mint NFT</span><b>↗</b></button>
           <p class="fineprint">Your wallet will ask you to confirm the transaction. Mintora never asks for your seed phrase or private key.</p>
           <div id="status" class="status" role="status"></div>
@@ -58,7 +58,7 @@
           <div class="preview-title"><span class="eyebrow">LIVE PREVIEW</span><span class="preview-live"><i></i> PREVIEW</span></div>
           <div class="nft-card">
             <div class="nft-art" id="cardArt"><div class="placeholder-art"><span>YOUR ARTWORK</span><b>✳</b></div></div>
-            <div class="nft-info"><span class="eyebrow">MINTORA ORIGINAL</span><h3 id="cardName">Your NFT name</h3><p id="cardDesc">Your description will appear here once you add it.</p><div class="card-rule"></div><div class="card-owner"><div class="avatar">M</div><div><small>CREATED BY</small><b id="creatorAddress">Your wallet</b></div><span class="chain-tag">ETH · SEPOLIA</span></div></div>
+            <div class="nft-info"><span class="eyebrow">MINTORA ORIGINAL</span><h3 id="cardName">Your NFT name</h3><p id="cardDesc">Your description will appear here once you add it.</p><div class="card-rule"></div><div class="card-owner"><div class="avatar">M</div><div><small>CREATED BY</small><b id="creatorAddress">Your wallet</b></div><span class="chain-tag">ETH · MAINNET</span></div></div>
           </div>
           <div class="info-note"><span>✧</span><p><b>Stored on IPFS</b><br>Your artwork and metadata are uploaded to decentralized storage before minting.</p></div>
         </aside>
@@ -67,6 +67,6 @@
     </main>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
-  <script src="/app.js?v=wallet-disconnect-2"></script>
+  <script src="/app.js?v=mainnet-1"></script>
 </body>
 </html>
