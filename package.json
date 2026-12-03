@@ -12,7 +12,7 @@
     "contracts:deploy:mainnet": "hardhat run scripts/deploy-factory.js --network mainnet",
     "chain:local": "hardhat node",
     "contracts:deploy:local": "hardhat run scripts/deploy-factory-local.js --network localhost",
-    "app:test": "node --test app-tests/*.test.js",
+    "app:test": "node --check public/app.js && node --check public/wallet.js && node --test app-tests/*.test.js",
     "test": "npm run contracts:check && npm run app:test"
   },
   "engines": {
