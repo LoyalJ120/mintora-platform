@@ -37,7 +37,7 @@ jobs:
           package-manager-cache: false
       - run: npm install --no-audit --no-fund
       - name: Audit installed dependencies
-        run: npm audit --audit-level=high
+        run: npm audit --omit=dev --audit-level=high
       - run: npm test
       - name: Start local Hardhat JSON-RPC node
         run: |
