@@ -7,13 +7,15 @@ function makePinataMock() {
   const uploads = [];
   const pinataFactory = () => ({
     upload: {
-      file: async (file) => {
-        uploads.push({
-          name: file.name,
-          type: file.type,
-          text: await file.text()
-        });
-        return { cid: 'bafy-test-' + uploads.length };
+      public: {
+        file: async (file) => {
+          uploads.push({
+            name: file.name,
+            type: file.type,
+            text: await file.text()
+          });
+          return { cid: 'bafy-test-' + uploads.length };
+        }
       }
     }
   });
