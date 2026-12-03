@@ -25,7 +25,7 @@ async function connectWallet() {
       const { EthereumProvider } = await import('https://esm.sh/@walletconnect/ethereum-provider@2.21.1');
       rawWalletProvider = await EthereumProvider.init({
         projectId: REOWN_PROJECT_ID,
-        chains: [11155111],
+        chains: [1],
         showQrModal: true,
         methods: ['eth_sendTransaction', 'personal_sign', 'eth_signTypedData', 'eth_signTypedData_v4'],
         events: ['chainChanged', 'accountsChanged'],
@@ -47,7 +47,7 @@ async function connectWallet() {
     showStatus('Wallet connected: ' + walletAddress, 'success');
     validateForm();
     const network = await provider.getNetwork();
-    if (network.chainId !== 11155111n) showStatus('Wallet connected. Please switch your wallet to Sepolia before minting.', 'error');
+    if (network.chainId !== 1n) showStatus('Wallet connected. Please switch your wallet to Ethereum Mainnet before minting.', 'error');
   } catch (e) { showStatus(e.message || 'Wallet connection was cancelled.', 'error'); }
 }
 $('connectBtn').addEventListener('click', connectWallet);
@@ -131,11 +131,11 @@ function getAttributes() {
     return { trait_type: inputs[0].value.trim(), value: inputs[1].value.trim() };
   }).filter(a => a.trait_type && a.value);
 }
-async function ensureSepolia() {
+async function ensureMainnet() {
   const network = await provider.getNetwork();
-  if (network.chainId !== 11155111n) {
-    try { await rawWalletProvider.request({ method:'wallet_switchEthereumChain', params:[{ chainId:'0xaa36a7' }] }); }
-    catch (e) { throw new Error(e.code === 4902 ? 'Add Sepolia network to your wallet, then try again.' : 'Please switch your wallet to Sepolia.'); }
+  if (network.chainId !== 1n) {
+    try { await rawWalletProvider.request({ method:'wallet_switchEthereumChain', params:[{ chainId:'0x1' }] }); }
+    catch (e) { throw new Error(e.code === 4902 ? 'Add Ethereum Mainnet to your wallet, then try again.' : 'Please switch your wallet to Ethereum Mainnet.'); }
     provider = new ethers.BrowserProvider(rawWalletProvider); signer = await provider.getSigner();
   }
 }
@@ -144,7 +144,7 @@ $('mintBtn').addEventListener('click', async () => {
   $('mintBtn').disabled = true;
   try {
     showStatus('1/3 — Uploading artwork to IPFS…');
-    await ensureSepolia();
+    await ensureMainnet();
     const form = new FormData(); form.append('file', selectedFile);
     const uploadRes = await fetch('/api/upload', { method:'POST', body:form });
     const uploaded = await uploadRes.json();
@@ -162,7 +162,7 @@ $('mintBtn').addEventListener('click', async () => {
     showStatus('3/3 — Confirm the mint transaction in your wallet. Keep this page open.');
     const contract = new ethers.Contract($('contractAddress').value.trim(), contractAbi, signer);
     const tx = await contract.safeMint(walletAddress, metadata.tokenUri);
-    showStatus('Transaction sent. Waiting for Sepolia confirmation… ' + tx.hash);
+    showStatus('Transaction sent. Waiting for Ethereum Mainnet confirmation… ' + tx.hash);
     const receipt = await tx.wait();
     showStatus('NFT minted successfully! Transaction: ' + receipt.hash + ' · Token metadata: ' + metadata.tokenUri, 'success');
   } catch (e) {
