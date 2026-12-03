@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 72" fill="none">
+  <defs>
+    <linearGradient id="mintora-gradient" x1="12" y1="61" x2="84" y2="9" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset=".48" stop-color="#8B7BFF"/>
+      <stop offset="1" stop-color="#63D8F3"/>
+    </linearGradient>
+    <filter id="mintora-glow" x="0" y="0" width="96" height="72" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+  <path d="M12 55C21 45 23 17 37 17C49 17 49 53 60 53C73 53 76 17 85 17"
+        stroke="url(#mintora-gradient)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" filter="url(#mintora-glow)"/>
+  <path d="M14 51C22 41 25 20 37 20C48 20 50 49 60 49C71 49 76 20 84 20"
+        stroke="#FFFFFF" stroke-opacity=".26" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
