@@ -6,8 +6,8 @@ import "./MintoraCollection.sol";
 /**
  * Creates creator-owned Mintora ERC-721 collections.
  * One Factory deployment can create many independent collections.
- * This starter Factory is not audited; test on a testnet and obtain
- * independent review before Mainnet use.
+ * This starter Factory is not audited. Review source and deployment bytecode
+ * before using it with valuable assets on Ethereum Mainnet.
  */
 contract MintoraFactory {
     address[] public collections;
