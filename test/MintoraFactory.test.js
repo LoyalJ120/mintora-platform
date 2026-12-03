@@ -1,5 +1,7 @@
 import { expect } from "chai";
-import { ethers } from "hardhat";
+import hre from "hardhat";
+
+const { ethers } = hre;
 
 describe("MintoraFactory and MintoraCollection (fee-free validation mode)", function () {
   async function deployFactory() {
