@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
-import { PinataSDK } from 'pinata-web3';
+import { PinataSDK } from 'pinata';
 
 const DEFAULT_PORT = 3000;
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
@@ -83,14 +83,14 @@ export function createApp(options = {}) {
       const file = new File([req.file.buffer], req.file.originalname, {
         type: req.file.mimetype
       });
-      const result = await createPinataClient().upload.file(file);
-      if (!result?.IpfsHash) {
+      const result = await createPinataClient().upload.public.file(file);
+      if (!result?.cid) {
         throw new Error('IPFS provider did not return a content identifier.');
       }
       return res.json({
-        cid: result.IpfsHash,
-        url: 'ipfs://' + result.IpfsHash,
-        gatewayUrl: gateway ? 'https://' + gateway + '/ipfs/' + result.IpfsHash : null
+        cid: result.cid,
+        url: 'ipfs://' + result.cid,
+        gatewayUrl: gateway ? 'https://' + gateway + '/ipfs/' + result.cid : null
       });
     } catch (error) {
       return next(error);
@@ -131,13 +131,13 @@ export function createApp(options = {}) {
         'metadata.json',
         { type: 'application/json' }
       );
-      const result = await createPinataClient().upload.file(file);
-      if (!result?.IpfsHash) {
+      const result = await createPinataClient().upload.public.file(file);
+      if (!result?.cid) {
         throw new Error('IPFS provider did not return a content identifier.');
       }
       return res.json({
-        cid: result.IpfsHash,
-        tokenUri: 'ipfs://' + result.IpfsHash
+        cid: result.cid,
+        tokenUri: 'ipfs://' + result.cid
       });
     } catch (error) {
       return next(error);
