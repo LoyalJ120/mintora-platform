@@ -48,7 +48,19 @@
           <div class="field"><label for="nftName">NFT name <b>*</b></label><input id="nftName" maxlength="100" placeholder="Give your creation a name"></div>
           <div class="field"><label for="description">Description <b>*</b></label><textarea id="description" maxlength="2000" rows="4" placeholder="Tell the story behind your work..."></textarea><div class="counter"><span>Help collectors understand your creation.</span><span id="descCount">0 / 2000</span></div></div>
           <div class="field"><label>Attributes <span class="optional">OPTIONAL</span></label><div id="attributes"></div><button id="addAttribute" class="add-attribute" type="button">＋ Add attribute</button></div>
-          <div class="field advanced"><label for="contractAddress">Collection contract <span class="optional">ETHEREUM MAINNET</span></label><input id="contractAddress" spellcheck="false" placeholder="0x… contract address"><small>Paste the address of the deployed MintoraCollection contract. Deploy once; creators do not need to visit a contract tool.</small></div>
+          <div class="field advanced">
+            <label for="factoryAddress">Mintora Factory <span class="optional">ETHEREUM MAINNET</span></label>
+            <input id="factoryAddress" spellcheck="false" placeholder="0x… deployed Mintora Factory address">
+            <small>Enter the Factory address after Mintora deploys it once. You can then create collections here.</small>
+          </div>
+          <div class="field">
+            <label for="collectionName">Create your collection</label>
+            <input id="collectionName" maxlength="100" placeholder="Collection name">
+            <input id="collectionSymbol" maxlength="12" placeholder="Symbol (e.g. ART)" style="margin-top:8px">
+            <button id="createCollectionBtn" class="add-attribute" type="button" disabled>Create collection · pay network gas</button>
+            <small id="collectionStatus">Creating a collection requires a wallet transaction.</small>
+          </div>
+          <div class="field advanced"><label for="contractAddress">Your collection contract</label><input id="contractAddress" spellcheck="false" placeholder="Created collection address appears here"><small>After creating a collection, its address will appear here and be used for minting.</small></div>
           <button id="mintBtn" class="mint-btn" disabled><span>Upload & mint NFT</span><b>↗</b></button>
           <p class="fineprint">Your wallet will ask you to confirm the transaction. Mintora never asks for your seed phrase or private key.</p>
           <div id="status" class="status" role="status"></div>
