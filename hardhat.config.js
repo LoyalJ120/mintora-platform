@@ -17,7 +17,7 @@ export default {
   networks: {
     hardhat: { chainId: 31337 },
     mainnet: {
-      url: process.env.MAINNET_RPC_URL || "",
+      url: process.env.MAINNET_RPC_URL || "http://127.0.0.1:8545",
       chainId: 1,
       accounts
     }
