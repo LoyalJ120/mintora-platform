@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "start": "node server/index.js",
-    "dev": "node --watch server/index.js"
+    "dev": "node --watch server/index.js",
+    "contracts:compile": "hardhat compile",
+    "contracts:test": "hardhat test",
+    "contracts:check": "npm run contracts:compile && npm run contracts:test",
+    "contracts:deploy:mainnet": "hardhat run scripts/deploy-factory.js --network mainnet"
   },
   "engines": {
     "node": ">=20"
@@ -16,5 +20,13 @@
     "express": "^4.21.2",
     "multer": "^1.4.5-lts.1",
     "pinata-web3": "^0.5.4"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "@openzeppelin/contracts": "^5.0.2",
+    "chai": "^4.5.0",
+    "ethers": "^6.13.4",
+    "hardhat": "^2.22.17",
+    "mocha": "^10.8.2"
   }
 }
