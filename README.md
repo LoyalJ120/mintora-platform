@@ -13,6 +13,22 @@ The studio targets **Ethereum Mainnet (chain ID 1)**. Render hosts the web appli
 - A deployed MintoraFactory contract on Ethereum Mainnet
 - A wallet with ETH for Mainnet gas
 
+## Contract compile and tests
+
+Requires Node.js 20+. Run `npm install`, then `npm run contracts:check`. This compiles the Solidity contracts and runs local Hardhat tests for collection creation, creator ownership, minting without a platform fee, and invalid inputs. GitHub Actions runs the same checks on contract-related changes.
+
+## Ethereum Mainnet Factory deployment
+
+**Only deploy after reviewing the source and test results.** The current collection contract intentionally has no Mintora platform fee; you will still pay real Mainnet gas for Factory deployment, collection creation, and each mint. The contracts have not been independently audited.
+
+1. Copy `.env.example` to a local `.env` file (never commit it).
+2. Set `MAINNET_RPC_URL` to an Ethereum Mainnet RPC endpoint and `DEPLOYER_PRIVATE_KEY` to a dedicated deployer wallet key. Keep this file only on your own computer; never paste the key into chat, GitHub, Render, or the browser.
+3. Fund that wallet with enough ETH for deployment gas. Run `npm run contracts:deploy:mainnet`; inspect the network, wallet, and transaction in your terminal and wallet/RPC provider.
+4. Save the printed Factory address and transaction hash. Verify the address and contract source on Etherscan before using it.
+5. Paste the Factory address into Mintora's Factory field. Create a new collection and mint a test NFT. Confirm each transaction in your wallet and verify the resulting collection and token on Etherscan.
+
+Do not use a wallet holding significant funds for this initial deployment. Never share a seed phrase or private key.
+
 ## Run locally
 
 1. Copy `.env.example` to `.env`.
