@@ -1,6 +1,10 @@
 const $ = (id) => document.getElementById(id);
 let provider, rawWalletProvider, signer, walletAddress, selectedFile, imageUri, walletConnectSession = false;
 const statusBox = $('status');
+const factoryAbi = [
+  'function createCollection(string name, string symbol) external returns (address)',
+  'event CollectionCreated(address indexed creator, address indexed collection, string name, string symbol)'
+];
 const contractAbi = ['function safeMint(address to, string uri) external returns (uint256)'];
 
 function showStatus(message, type = '') {
@@ -110,6 +114,52 @@ dropzone.addEventListener('drop', e => { e.preventDefault(); dropzone.style.bord
 $('nftName').addEventListener('input', () => { $('cardName').textContent = $('nftName').value || 'Your NFT name'; validateForm(); });
 $('description').addEventListener('input', () => { $('cardDesc').textContent = $('description').value || 'Your description will appear here once you add it.'; $('descCount').textContent = $('description').value.length + ' / 2000'; validateForm(); });
 $('contractAddress').addEventListener('input', validateForm);
+$('factoryAddress').addEventListener('input', validateCollectionForm);
+$('collectionName').addEventListener('input', validateCollectionForm);
+$('collectionSymbol').addEventListener('input', validateCollectionForm);
+
+function validateCollectionForm() {
+  const ok = !!walletAddress && validAddress($('factoryAddress').value.trim())
+    && !!$('collectionName').value.trim() && !!$('collectionSymbol').value.trim();
+  $('createCollectionBtn').disabled = !ok;
+}
+$('createCollectionBtn').addEventListener('click', async () => {
+  validateCollectionForm();
+  if ($('createCollectionBtn').disabled) return;
+  const button = $('createCollectionBtn');
+  button.disabled = true;
+  try {
+    await ensureMainnet();
+    const factoryAddress = $('factoryAddress').value.trim();
+    const code = await provider.getCode(factoryAddress);
+    if (!code || code === '0x') throw new Error('No contract code found at this Factory address on Ethereum Mainnet.');
+    showStatus('Confirm collection creation in your wallet. You will pay Ethereum gas.');
+    const factory = new ethers.Contract(factoryAddress, factoryAbi, signer);
+    const tx = await factory.createCollection($('collectionName').value.trim(), $('collectionSymbol').value.trim());
+    showStatus('Collection creation submitted. Waiting for Mainnet confirmation… ' + tx.hash);
+    const receipt = await tx.wait();
+    const iface = new ethers.Interface(factoryAbi);
+    let collectionAddress = '';
+    for (const log of receipt.logs) {
+      try {
+        const parsed = iface.parseLog(log);
+        if (parsed?.name === 'CollectionCreated' && parsed.args.creator.toLowerCase() === walletAddress.toLowerCase()) {
+          collectionAddress = parsed.args.collection;
+          break;
+        }
+      } catch (_) {}
+    }
+    if (!collectionAddress) throw new Error('Transaction confirmed, but Mintora could not read the collection address from its event.');
+    $('contractAddress').value = collectionAddress;
+    $('collectionStatus').textContent = 'Created: ' + collectionAddress;
+    showStatus('Collection created successfully: ' + collectionAddress + ' · You can now mint your NFT.', 'success');
+    validateForm();
+  } catch (e) {
+    showStatus(e?.shortMessage || e?.reason || e?.message || 'Collection creation failed.', 'error');
+  } finally {
+    validateCollectionForm();
+  }
+});
 
 function addAttribute() {
   const row = document.createElement('div'); row.className = 'attribute-row';
@@ -124,6 +174,7 @@ function validateForm() {
   const ok = !!selectedFile && !!$('nftName').value.trim() && !!$('description').value.trim()
     && !!walletAddress && validAddress($('contractAddress').value.trim());
   $('mintBtn').disabled = !ok;
+  if (typeof validateCollectionForm === 'function') validateCollectionForm();
 }
 function getAttributes() {
   return [...document.querySelectorAll('.attribute-row')].map(row => {
@@ -160,7 +211,10 @@ $('mintBtn').addEventListener('click', async () => {
     if (!metaRes.ok) throw new Error(metadata.error || 'Metadata upload failed.');
 
     showStatus('3/3 — Confirm the mint transaction in your wallet. Keep this page open.');
-    const contract = new ethers.Contract($('contractAddress').value.trim(), contractAbi, signer);
+    const collectionAddress = $('contractAddress').value.trim();
+    const deployedCode = await provider.getCode(collectionAddress);
+    if (!deployedCode || deployedCode === '0x') throw new Error('No contract code found at this collection address on Ethereum Mainnet. Create a collection in Mintora or verify the address first.');
+    const contract = new ethers.Contract(collectionAddress, contractAbi, signer);
     const tx = await contract.safeMint(walletAddress, metadata.tokenUri);
     showStatus('Transaction sent. Waiting for Ethereum Mainnet confirmation… ' + tx.hash);
     const receipt = await tx.wait();
