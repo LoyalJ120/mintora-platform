@@ -13,7 +13,7 @@ function makePinataMock() {
           type: file.type,
           text: await file.text()
         });
-        return { IpfsHash: 'bafy-test-' + uploads.length };
+        return { cid: 'bafy-test-' + uploads.length };
       }
     }
   });
