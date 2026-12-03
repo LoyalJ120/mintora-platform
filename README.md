@@ -10,7 +10,7 @@ The studio targets **Ethereum Mainnet (chain ID 1)**. Render hosts the web appli
 
 - Node.js 20+
 - Pinata account and server-side JWT with upload permissions
-- A deployed MintoraCollection contract on Ethereum Mainnet
+- A deployed MintoraFactory contract on Ethereum Mainnet
 - A wallet with ETH for Mainnet gas
 
 ## Run locally
@@ -22,14 +22,16 @@ The studio targets **Ethereum Mainnet (chain ID 1)**. Render hosts the web appli
 
 ## Deploy the contract with your wallet
 
-The source is `contracts/MintoraCollection.sol`. The contract uses OpenZeppelin Contracts v5 and Solidity 0.8.24.
+The sources are `contracts/MintoraFactory.sol` and `contracts/MintoraCollection.sol`. They use OpenZeppelin Contracts v5 and Solidity 0.8.24. The Factory creates a separate creator-owned collection contract for each user.
 
-1. Open [Remix](https://remix.ethereum.org/) and create a file named `MintoraCollection.sol`.
-2. Paste the contract source. In Remix, compile with Solidity 0.8.24.
-3. In the Deploy & Run panel, choose **Injected Provider** and confirm that your wallet is on **Ethereum Mainnet**.
-4. Enter the public wallet address that should own the collection as the constructor's `initialOwner` argument.
-5. Review the contract name, network, constructor address, and estimated gas. Click Deploy and confirm the transaction in your wallet.
-6. After confirmation, copy the deployed contract address. Verify it on Etherscan and enter that address in Mintora's contract-address field.
+1. Open [Remix](https://remix.ethereum.org/) and create both `MintoraCollection.sol` and `MintoraFactory.sol` under a `contracts` folder.
+2. Paste the matching source files from this repository, preserving the import path. Compile `MintoraFactory.sol` with Solidity 0.8.24 and OpenZeppelin Contracts v5 available in Remix.
+3. In Deploy & Run, choose **Injected Provider** and confirm your wallet is on **Ethereum Mainnet**.
+4. Select `MintoraFactory` and deploy it. Review the contract and estimated gas; confirm the deployment in your wallet.
+5. After confirmation, verify the Factory address on Etherscan. In Mintora, connect your wallet and paste that Factory address into the **Mintora Factory** field.
+6. Users can now enter a collection name and symbol, click **Create collection**, and confirm the transaction. Mintora reads the emitted collection address and fills it into the mint form. The creator then uploads artwork and mints from that collection.
+
+Factory deployment and collection creation cost real ETH gas. Do not use Mainnet until the complete flow has been tested on a testnet and the contracts have been independently reviewed. The contracts in this repository are starter code and are not audited.
 
 Deployment and minting cost real ETH. Never share a seed phrase or private key. This starter contract has not been audited; deploying it does not make it audited or production-safe. Test the full flow and obtain an independent security review before relying on it for a public collection.
 
