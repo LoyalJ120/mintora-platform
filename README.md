@@ -1,68 +1,72 @@
 # Mintora
 
-Mintora is an NFT creation studio. Creators connect a wallet, upload artwork and metadata to IPFS, and mint an ERC-721 token from the Mintora interface.
+Mintora is an NFT creation studio. Creators connect a wallet, upload artwork and metadata to IPFS, and mint ERC-721 NFTs directly to their own wallet.
 
-## Current network
+## Live application
 
-The studio targets **Ethereum Mainnet (chain ID 1)**. Render hosts the web application and API; it does not deploy the Solidity contract. The Factory must be deployed separately once. Its Mainnet address is then entered in the **Mintora Factory** field in the studio.
+- Studio and API: https://mintora-api.onrender.com
+- Hosting: Render web service, connected to this repository's \`main\` branch with automatic deploys.
 
-## Requirements
+## Ethereum Mainnet contracts
 
-- Node.js 20+
-- Pinata account and server-side JWT with upload permissions
-- A deployed MintoraFactory contract on Ethereum Mainnet
-- A wallet with ETH for Mainnet gas
+- Network: Ethereum Mainnet (chain ID 1)
+- Mintora Factory: \`0x1c66e9e1c448f4714fe7cf6281072477e7baa044\`
+- The Factory is deployed once. Each creator can create one or more independent collections owned by their connected wallet.
+- Initial creator collection: \`0x80C7af175725a376C7b010d06A6227fC40052336\`
 
-## Contract compile and tests
+The application has the Factory address preconfigured. Once a wallet connects, Mintora reads that wallet's collections from the Factory and lists only collections the connected wallet currently owns. A new collection can be created in the app; the wallet must approve the transaction and pay Ethereum gas.
 
-Requires Node.js 20+. Run `npm install`, then `npm run contracts:check`. This compiles the Solidity contracts and runs local Hardhat tests for collection creation, creator ownership, minting without a platform fee, and invalid inputs. GitHub Actions runs the same checks on contract-related changes.
+## Minting flow
 
-## Ethereum Mainnet Factory deployment
+1. Connect MetaMask or another WalletConnect-compatible wallet.
+2. Mintora detects the collections created by that wallet.
+3. Select an existing collection, or create a new one.
+4. Upload artwork (PNG, JPG, WEBP or GIF; maximum 20 MB), name, description and optional attributes.
+5. The server uploads the artwork and ERC-721 metadata JSON to IPFS through Pinata.
+6. The connected wallet signs \`safeMint\`; the NFT is minted directly to that wallet.
+7. Mintora shows the transaction and token ID when it can read the Transfer event.
 
-**Only deploy after reviewing the source and test results.** The current collection contract intentionally has no Mintora platform fee; you will still pay real Mainnet gas for Factory deployment, collection creation, and each mint. The contracts have not been independently audited.
+Mintora does not request, store or handle seed phrases or private keys. The current contract validation mode has no Mintora platform fee; Ethereum Mainnet gas still applies to collection creation and minting.
 
-1. Copy `.env.example` to a local `.env` file (never commit it).
-2. Set `MAINNET_RPC_URL` to an Ethereum Mainnet RPC endpoint and `DEPLOYER_PRIVATE_KEY` to a dedicated deployer wallet key. Keep this file only on your own computer; never paste the key into chat, GitHub, Render, or the browser.
-3. Fund that wallet with enough ETH for deployment gas. Run `npm run contracts:deploy:mainnet`; inspect the network, wallet, and transaction in your terminal and wallet/RPC provider.
-4. Save the printed Factory address and transaction hash. Verify the address and contract source on Etherscan before using it.
-5. Paste the Factory address into Mintora's Factory field. Create a new collection and mint a test NFT. Confirm each transaction in your wallet and verify the resulting collection and token on Etherscan.
+## Required private configuration
 
-Do not use a wallet holding significant funds for this initial deployment. Never share a seed phrase or private key.
+The Render service requires a server-side Pinata JWT before IPFS upload and minting can work.
 
-## Run locally
+1. Open the [Mintora service in Render](https://dashboard.render.com/web/srv-dc8ovn49v7es739rlsv0).
+2. Go to **Environment**.
+3. Add \`PINATA_JWT\` with the JWT from your Pinata account. Do not put it in frontend code, GitHub, or a chat.
+4. Optionally add \`PINATA_GATEWAY\` (gateway hostname only) if you have a dedicated gateway.
+5. Save the changes. Render restarts the service.
+6. Visit \`https://mintora-api.onrender.com/api/health\`. The response must show \`"uploadsConfigured": true\`.
 
-1. Copy `.env.example` to `.env`.
-2. Set `PINATA_JWT` in `.env`. Never put the JWT in frontend code or commit it.
-3. Run `npm install` and `npm start`.
-4. Open http://localhost:3000.
+The application disables its mint button until the API reports that IPFS uploads are configured. The JWT is read only by the server.
 
-## Deploy the contract with your wallet
+## Local development
 
-The sources are `contracts/MintoraFactory.sol` and `contracts/MintoraCollection.sol`. They use OpenZeppelin Contracts v5 and Solidity 0.8.24. The Factory creates a separate creator-owned collection contract for each user.
+Requirements: Node.js 20+.
 
-1. Open [Remix](https://remix.ethereum.org/) and create both `MintoraCollection.sol` and `MintoraFactory.sol` under a `contracts` folder.
-2. Paste the matching source files from this repository, preserving the import path. Compile `MintoraFactory.sol` with Solidity 0.8.24 and OpenZeppelin Contracts v5 available in Remix.
-3. In Deploy & Run, choose **Injected Provider** and confirm your wallet is on **Ethereum Mainnet**.
-4. Select `MintoraFactory` and deploy it. Review the contract and estimated gas; confirm the deployment in your wallet.
-5. After confirmation, verify the Factory address on Etherscan. In Mintora, connect your wallet and paste that Factory address into the **Mintora Factory** field.
-6. Users can now enter a collection name and symbol, click **Create collection**, and confirm the transaction. Mintora reads the emitted collection address and fills it into the mint form. The creator then uploads artwork and mints from that collection.
+\`\`\`bash
+npm install
+cp .env.example .env
+# Add PINATA_JWT to .env locally; never commit .env
+npm start
+\`\`
 
-Factory deployment and collection creation cost real ETH gas. **Current temporary test policy:** platform commission is disabled in `MintoraCollection.sol`; all successful collection creation and mint transactions still consume real ETH for Ethereum Mainnet gas. Deploying and minting on Mainnet uses real funds and carries risk. The contracts are starter code, have not been independently audited, and have not been verified through a complete end-to-end deployment. Do not deploy until you are comfortable with this risk.
+Open http://localhost:3000.
 
-Deployment and minting cost real ETH. Never share a seed phrase or private key. This starter contract has not been audited; deploying it does not make it audited or production-safe. Test the full flow and obtain an independent security review before relying on it for a public collection.
+## Contracts: compile and tests
 
-## Deploy the app
+\`\`\`bash
+npm run contracts:check
+\`\`
 
-Deploy this repository as a Node web service (for example, Render):
-- Build command: `npm install`
-- Start command: `npm start`
-- Environment variables: `PINATA_JWT`, optionally `PINATA_GATEWAY`, `ALLOWED_ORIGIN`
+The local Hardhat tests cover collection creation, creator ownership, minting without a platform fee, and invalid inputs. GitHub Actions also runs Solidity checks and JavaScript syntax checks for server and browser code.
 
-Set `ALLOWED_ORIGIN` to the deployed site origin. The `/api/health` endpoint reports Mainnet (chain ID 1); this is informational and does not prove a contract has been deployed.
+## Security and production limitations
 
-## Security and production notes
-
-- The Pinata JWT is read only by the server. Never put it in HTML, JavaScript, GitHub, or browser storage.
-- The user's wallet signs mint transactions. Mintora must never request seed phrases or private keys.
-- This is a starter, not an audited marketplace. Before production, add automated compilation and deployment checks, contract verification, rate limiting and abuse controls, durable logging, quotas, upload verification, terms/privacy/creator policies, and complete end-to-end testing.
-- IPFS upload is subject to Pinata plan limits and fees.
+- These starter contracts have **not** been independently audited.
+- Mainnet collection creation and minting are irreversible blockchain transactions and consume real ETH for gas.
+- The IPFS upload endpoints have basic per-IP rate limits. These are a first layer for early access, not a substitute for production abuse prevention.
+- Before public commercial launch, add independent contract review, stronger abuse prevention, persistent creator records, monitoring, backup/recovery procedures, and legal/privacy/creator policies.
+- Do not use a wallet holding significant funds for initial tests.
+- Never share a seed phrase, private key, or Pinata JWT.
