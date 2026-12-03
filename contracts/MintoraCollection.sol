@@ -6,8 +6,8 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 
 /**
  * Mintora starter ERC-721 collection.
- * Public self-mint for testing on Sepolia only.
- * Review and audit before any mainnet deployment.
+ * Public self-mint; the creator can mint only to their own wallet.
+ * This source is not audited. Review and test before deploying to Mainnet.
  */
 contract MintoraCollection is ERC721URIStorage, Ownable {
     uint256 private _nextTokenId = 1;
