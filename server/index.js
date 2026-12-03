@@ -29,7 +29,7 @@ function requirePinata(_req, res, next) {
 }
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, app: 'Mintora', uploadsConfigured: Boolean(pinataJwt), network: 'sepolia' });
+  res.json({ ok: true, app: 'Mintora', uploadsConfigured: Boolean(pinataJwt), network: 'mainnet', chainId: 1 });
 });
 
 app.post('/api/upload', requirePinata, upload.single('file'), async (req, res, next) => {
