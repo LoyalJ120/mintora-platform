@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-let provider, rawWalletProvider, signer, walletAddress, selectedFile, imageUri;
+let provider, rawWalletProvider, signer, walletAddress, selectedFile, imageUri, walletConnectSession = false;
 const statusBox = $('status');
 const contractAbi = ['function safeMint(address to, string uri) external returns (uint256)'];
 
@@ -15,10 +15,12 @@ const REOWN_PROJECT_ID = '46c71e6923633504eb255fc27d74fea1';
 async function connectWallet() {
   try {
     if (window.ethereum) {
+      walletConnectSession = false;
       rawWalletProvider = window.ethereum;
       provider = new ethers.BrowserProvider(rawWalletProvider);
       await provider.send('eth_requestAccounts', []);
     } else {
+      walletConnectSession = true;
       showStatus('Opening secure wallet connection…');
       const { EthereumProvider } = await import('https://esm.sh/@walletconnect/ethereum-provider@2.21.1');
       rawWalletProvider = await EthereumProvider.init({
@@ -40,6 +42,7 @@ async function connectWallet() {
     signer = await provider.getSigner();
     walletAddress = await signer.getAddress();
     $('connectBtn').textContent = shortAddress(walletAddress);
+    $('disconnectBtn').hidden = false;
     $('creatorAddress').textContent = shortAddress(walletAddress);
     showStatus('Wallet connected: ' + walletAddress, 'success');
     validateForm();
@@ -48,6 +51,25 @@ async function connectWallet() {
   } catch (e) { showStatus(e.message || 'Wallet connection was cancelled.', 'error'); }
 }
 $('connectBtn').addEventListener('click', connectWallet);
+$('disconnectBtn').addEventListener('click', async () => {
+  try {
+    if (walletConnectSession && rawWalletProvider?.disconnect) await rawWalletProvider.disconnect();
+  } catch (e) {
+    showStatus(e.message || 'Could not close the wallet session.', 'error');
+    return;
+  }
+  provider = null;
+  rawWalletProvider = null;
+  signer = null;
+  walletAddress = null;
+  walletConnectSession = false;
+  $('connectBtn').textContent = 'Connect wallet';
+  $('disconnectBtn').hidden = true;
+  $('disconnectBtn').hidden = true;
+  $('creatorAddress').textContent = 'Your wallet';
+  validateForm();
+  showStatus('Wallet disconnected from Mintora.', 'success');
+});
 
 function previewFile(file) {
   if (!file) return;
