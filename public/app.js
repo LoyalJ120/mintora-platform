@@ -51,23 +51,38 @@ async function connectWallet() {
   } catch (e) { showStatus(e.message || 'Wallet connection was cancelled.', 'error'); }
 }
 $('connectBtn').addEventListener('click', connectWallet);
-$('disconnectBtn').addEventListener('click', async () => {
+$('disconnectBtn').addEventListener('click', async (event) => {
+  event.preventDefault();
+  const disconnectBtn = $('disconnectBtn');
+  disconnectBtn.disabled = true;
+  showStatus('Disconnecting wallet…');
+  const activeProvider = rawWalletProvider;
+  const wasWalletConnect = walletConnectSession;
   try {
-    if (walletConnectSession && rawWalletProvider?.disconnect) await rawWalletProvider.disconnect();
+    if (wasWalletConnect && activeProvider && typeof activeProvider.disconnect === 'function') {
+      await activeProvider.disconnect();
+    }
   } catch (e) {
-    showStatus(e.message || 'Could not close the wallet session.', 'error');
-    return;
+    // Clear Mintora's local connection even if the wallet provider cannot close its session.
+    console.warn('Wallet session disconnect failed:', e);
+  } finally {
+    provider = null;
+    rawWalletProvider = null;
+    signer = null;
+    walletAddress = null;
+    walletConnectSession = false;
+    $('connectBtn').textContent = 'Connect wallet';
+    $('disconnectBtn').hidden = true;
+    $('creatorAddress').textContent = 'Your wallet';
+    disconnectBtn.disabled = false;
+    validateForm();
+    showStatus(
+      wasWalletConnect
+        ? 'Disconnected from Mintora. If your wallet still lists the session, close it in your wallet app.'
+        : 'Disconnected from Mintora. To remove the site connection from your wallet extension, disconnect Mintora in the wallet’s connected-sites settings.',
+      'success'
+    );
   }
-  provider = null;
-  rawWalletProvider = null;
-  signer = null;
-  walletAddress = null;
-  walletConnectSession = false;
-  $('connectBtn').textContent = 'Connect wallet';
-  $('disconnectBtn').hidden = true;
-  $('creatorAddress').textContent = 'Your wallet';
-  validateForm();
-  showStatus('Wallet disconnected from Mintora.', 'success');
 });
 
 function previewFile(file) {
