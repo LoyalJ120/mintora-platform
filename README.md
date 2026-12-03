@@ -4,7 +4,7 @@ Mintora is an NFT creation studio. Creators connect a wallet, upload artwork and
 
 ## Current network
 
-The studio targets **Ethereum Mainnet (chain ID 1)**. Render hosts the web application and API; it does not deploy the Solidity contract. A contract must be deployed separately, and its Mainnet address must be entered in the studio's contract-address field.
+The studio targets **Ethereum Mainnet (chain ID 1)**. Render hosts the web application and API; it does not deploy the Solidity contract. The Factory must be deployed separately once. Its Mainnet address is then entered in the **Mintora Factory** field in the studio.
 
 ## Requirements
 
@@ -31,7 +31,7 @@ The sources are `contracts/MintoraFactory.sol` and `contracts/MintoraCollection.
 5. After confirmation, verify the Factory address on Etherscan. In Mintora, connect your wallet and paste that Factory address into the **Mintora Factory** field.
 6. Users can now enter a collection name and symbol, click **Create collection**, and confirm the transaction. Mintora reads the emitted collection address and fills it into the mint form. The creator then uploads artwork and mints from that collection.
 
-Factory deployment and collection creation cost real ETH gas. Do not use Mainnet until the complete flow has been tested on a testnet and the contracts have been independently reviewed. The contracts in this repository are starter code and are not audited.
+Factory deployment and collection creation cost real ETH gas. **Current temporary test policy:** platform commission is disabled in `MintoraCollection.sol`; all successful collection creation and mint transactions still consume real ETH for Ethereum Mainnet gas. Deploying and minting on Mainnet uses real funds and carries risk. The contracts are starter code, have not been independently audited, and have not been verified through a complete end-to-end deployment. Do not deploy until you are comfortable with this risk.
 
 Deployment and minting cost real ETH. Never share a seed phrase or private key. This starter contract has not been audited; deploying it does not make it audited or production-safe. Test the full flow and obtain an independent security review before relying on it for a public collection.
 
@@ -48,5 +48,5 @@ Set `ALLOWED_ORIGIN` to the deployed site origin. The `/api/health` endpoint rep
 
 - The Pinata JWT is read only by the server. Never put it in HTML, JavaScript, GitHub, or browser storage.
 - The user's wallet signs mint transactions. Mintora must never request seed phrases or private keys.
-- This is a starter, not an audited marketplace. Before production, add rate limiting and abuse controls, durable logging, quotas, upload verification, terms/privacy/creator policies, and end-to-end testing.
+- This is a starter, not an audited marketplace. Before production, add automated compilation and deployment checks, contract verification, rate limiting and abuse controls, durable logging, quotas, upload verification, terms/privacy/creator policies, and complete end-to-end testing.
 - IPFS upload is subject to Pinata plan limits and fees.
