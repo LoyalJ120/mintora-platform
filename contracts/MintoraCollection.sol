@@ -6,8 +6,8 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 
 /**
  * Mintora starter ERC-721 collection.
- * Test on Sepolia before any mainnet deployment.
- * The contract owner can mint; this simple starter is not a marketplace.
+ * Public self-mint for testing on Sepolia only.
+ * Review and audit before any mainnet deployment.
  */
 contract MintoraCollection is ERC721URIStorage, Ownable {
     uint256 private _nextTokenId = 1;
@@ -19,10 +19,10 @@ contract MintoraCollection is ERC721URIStorage, Ownable {
 
     function safeMint(address to, string memory uri)
         external
-        onlyOwner
         returns (uint256 tokenId)
     {
         require(to != address(0), "Mintora: zero address");
+        require(to == msg.sender, "Mintora: can only mint to yourself");
         require(bytes(uri).length > 0, "Mintora: empty token URI");
         tokenId = _nextTokenId++;
         _safeMint(to, tokenId);
