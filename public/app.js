@@ -65,7 +65,6 @@ $('disconnectBtn').addEventListener('click', async () => {
   walletConnectSession = false;
   $('connectBtn').textContent = 'Connect wallet';
   $('disconnectBtn').hidden = true;
-  $('disconnectBtn').hidden = true;
   $('creatorAddress').textContent = 'Your wallet';
   validateForm();
   showStatus('Wallet disconnected from Mintora.', 'success');
