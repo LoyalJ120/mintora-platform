@@ -6,8 +6,8 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 
 /**
  * Mintora creator-owned ERC-721 collection.
- * TEST MODE: minting has no platform fee. Only testnet gas is required.
- * Not audited; do not deploy to Mainnet as a production contract.
+ * TEMPORARY MAINNET VALIDATION MODE: no Mintora platform fee is charged.
+ * Wallet pays normal Ethereum Mainnet gas. Not audited; use at your own risk.
  */
 contract MintoraCollection is ERC721URIStorage, Ownable {
     uint256 private _nextTokenId = 1;
