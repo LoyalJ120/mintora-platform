@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-let provider, signer, walletAddress, selectedFile, imageUri;
+let provider, rawWalletProvider, signer, walletAddress, selectedFile, imageUri;
 const statusBox = $('status');
 const contractAbi = ['function safeMint(address to, string uri) external returns (uint256)'];
 
@@ -11,11 +11,32 @@ function hideStatus() { statusBox.className = 'status'; }
 function validAddress(value) { return window.ethers?.isAddress(value); }
 function shortAddress(value) { return value ? value.slice(0, 6) + '…' + value.slice(-4) : 'Your wallet'; }
 
+const REOWN_PROJECT_ID = '46c71e6923633504eb255fc27d74fea1';
 async function connectWallet() {
-  if (!window.ethereum) { showStatus('No EVM wallet detected. Install MetaMask or use a compatible wallet.', 'error'); return; }
   try {
-    provider = new ethers.BrowserProvider(window.ethereum);
-    await provider.send('eth_requestAccounts', []);
+    if (window.ethereum) {
+      rawWalletProvider = window.ethereum;
+      provider = new ethers.BrowserProvider(rawWalletProvider);
+      await provider.send('eth_requestAccounts', []);
+    } else {
+      showStatus('Opening secure wallet connection…');
+      const { EthereumProvider } = await import('https://esm.sh/@walletconnect/ethereum-provider@2.21.1');
+      rawWalletProvider = await EthereumProvider.init({
+        projectId: REOWN_PROJECT_ID,
+        chains: [11155111],
+        showQrModal: true,
+        methods: ['eth_sendTransaction', 'personal_sign', 'eth_signTypedData', 'eth_signTypedData_v4'],
+        events: ['chainChanged', 'accountsChanged'],
+        metadata: {
+          name: 'Mintora',
+          description: 'Create and mint NFTs on Ethereum',
+          url: window.location.origin,
+          icons: [window.location.origin + '/favicon.ico']
+        }
+      });
+      await rawWalletProvider.connect();
+      provider = new ethers.BrowserProvider(rawWalletProvider);
+    }
     signer = await provider.getSigner();
     walletAddress = await signer.getAddress();
     $('connectBtn').textContent = shortAddress(walletAddress);
@@ -77,9 +98,9 @@ function getAttributes() {
 async function ensureSepolia() {
   const network = await provider.getNetwork();
   if (network.chainId !== 11155111n) {
-    try { await window.ethereum.request({ method:'wallet_switchEthereumChain', params:[{ chainId:'0xaa36a7' }] }); }
+    try { await rawWalletProvider.request({ method:'wallet_switchEthereumChain', params:[{ chainId:'0xaa36a7' }] }); }
     catch (e) { throw new Error(e.code === 4902 ? 'Add Sepolia network to your wallet, then try again.' : 'Please switch your wallet to Sepolia.'); }
-    provider = new ethers.BrowserProvider(window.ethereum); signer = await provider.getSigner();
+    provider = new ethers.BrowserProvider(rawWalletProvider); signer = await provider.getSigner();
   }
 }
 $('mintBtn').addEventListener('click', async () => {
@@ -117,4 +138,11 @@ fetch('/api/health').then(r=>r.json()).then(d => {
   if (!d.uploadsConfigured) showStatus('Studio is in setup mode. Add PINATA_JWT to the server environment to enable IPFS uploads.');
 }).catch(()=>showStatus('Could not reach Mintora API. Check that the server is running.', 'error'));
 
-if (window.ethereum) window.ethereum.on?.('accountsChanged', () => { walletAddress = null; signer = null; $('connectBtn').textContent = 'Connect wallet'; $('creatorAddress').textContent = 'Your wallet'; validateForm(); });
+function handleAccountsChanged() {
+  walletAddress = null; signer = null;
+  $('connectBtn').textContent = 'Connect wallet';
+  $('creatorAddress').textContent = 'Your wallet';
+  validateForm();
+}
+window.ethereum?.on?.('accountsChanged', handleAccountsChanged);
+rawWalletProvider?.on?.('accountsChanged', handleAccountsChanged);
