@@ -30,9 +30,28 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
+          package-manager-cache: false
       - run: npm install --no-audit --no-fund
+      - name: Audit installed dependencies
+        run: npm audit --audit-level=high
       - run: npm test
+      - name: Start local Hardhat JSON-RPC node
+        run: |
+          npm run chain:local > /tmp/mintora-hardhat.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS -X POST -H "content-type: application/json" \
+              --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' \
+              http://127.0.0.1:8545 | grep -q '"result":"0x7a69"'; then
+              echo "Hardhat local chain is ready."
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/mintora-hardhat.log
+          exit 1
+      - name: Deploy factory to local Hardhat chain
+        run: npm run contracts:deploy:local
