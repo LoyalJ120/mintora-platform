@@ -1,23 +1,33 @@
-name: Solidity contracts
+name: Mintora checks
 on:
   push:
     paths:
       - "contracts/**"
       - "test/**"
+      - "app-tests/**"
+      - "server/**"
+      - "public/**"
+      - "scripts/**"
       - "hardhat.config.js"
       - "package.json"
       - "package-lock.json"
+      - ".env.example"
       - ".github/workflows/contracts.yml"
   pull_request:
     paths:
       - "contracts/**"
       - "test/**"
+      - "app-tests/**"
+      - "server/**"
+      - "public/**"
+      - "scripts/**"
       - "hardhat.config.js"
       - "package.json"
       - "package-lock.json"
+      - ".env.example"
       - ".github/workflows/contracts.yml"
 jobs:
-  compile-and-test:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,4 +35,4 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: npm run contracts:check
+      - run: npm test
