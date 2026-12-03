@@ -5,11 +5,7 @@ const factoryAbi = [
   'function createCollection(string name, string symbol) external returns (address)',
   'event CollectionCreated(address indexed creator, address indexed collection, string name, string symbol)'
 ];
-const contractAbi = [
-  'function safeMint(address to, string uri) external payable returns (uint256)',
-  'function mintCount() view returns (uint256)',
-  'function mintFeeWei() view returns (uint256)'
-];
+const contractAbi = ['function safeMint(address to, string uri) external returns (uint256)'];
 
 function showStatus(message, type = '') {
   statusBox.textContent = message;
@@ -219,12 +215,8 @@ $('mintBtn').addEventListener('click', async () => {
     const deployedCode = await provider.getCode(collectionAddress);
     if (!deployedCode || deployedCode === '0x') throw new Error('No contract code found at this collection address on Ethereum Mainnet. Create a collection in Mintora or verify the address first.');
     const contract = new ethers.Contract(collectionAddress, contractAbi, signer);
-    const mintCount = await contract.mintCount();
-    const mintValue = mintCount === 0n ? 0n : await contract.mintFeeWei();
-    if (mintValue > 0n) {
-      showStatus('Mint fee: ' + ethers.formatEther(mintValue) + ' ETH (USD 2 equivalent). Confirm in your wallet.');
-    }
-    const tx = await contract.safeMint(walletAddress, metadata.tokenUri, { value: mintValue });
+    // Test mode: Mintora platform commission is disabled. Wallet pays only Ethereum gas.
+    const tx = await contract.safeMint(walletAddress, metadata.tokenUri);
     showStatus('Transaction sent. Waiting for Ethereum Mainnet confirmation… ' + tx.hash);
     const receipt = await tx.wait();
     showStatus('NFT minted successfully! Transaction: ' + receipt.hash + ' · Token metadata: ' + metadata.tokenUri, 'success');
