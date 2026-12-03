@@ -17,7 +17,7 @@ async function connectWallet() {
     if (window.ethereum) {
       walletConnectSession = false;
       rawWalletProvider = window.ethereum;
-      provider = new ethers.BrowserProvider(rawWalletProvider);
+      provider = new ethers.BrowserProvider(rawWalletProvider, 'any');
       await provider.send('eth_requestAccounts', []);
     } else {
       walletConnectSession = true;
@@ -37,7 +37,7 @@ async function connectWallet() {
         }
       });
       await rawWalletProvider.connect();
-      provider = new ethers.BrowserProvider(rawWalletProvider);
+      provider = new ethers.BrowserProvider(rawWalletProvider, 'any');
     }
     signer = await provider.getSigner();
     walletAddress = await signer.getAddress();
@@ -136,7 +136,7 @@ async function ensureMainnet() {
   if (network.chainId !== 1n) {
     try { await rawWalletProvider.request({ method:'wallet_switchEthereumChain', params:[{ chainId:'0x1' }] }); }
     catch (e) { throw new Error(e.code === 4902 ? 'Add Ethereum Mainnet to your wallet, then try again.' : 'Please switch your wallet to Ethereum Mainnet.'); }
-    provider = new ethers.BrowserProvider(rawWalletProvider); signer = await provider.getSigner();
+    provider = new ethers.BrowserProvider(rawWalletProvider, 'any'); signer = await provider.getSigner();
   }
 }
 $('mintBtn').addEventListener('click', async () => {
