@@ -1,9 +1,11 @@
-name: Solidity contracts
+name: Solidity contracts and application checks
 on:
   push:
     paths:
       - "contracts/**"
       - "test/**"
+      - "server/**"
+      - "public/**"
       - "hardhat.config.js"
       - "package.json"
       - "package-lock.json"
@@ -12,6 +14,8 @@ on:
     paths:
       - "contracts/**"
       - "test/**"
+      - "server/**"
+      - "public/**"
       - "hardhat.config.js"
       - "package.json"
       - "package-lock.json"
@@ -25,4 +29,6 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
+      - run: node --check server/index.js
+      - run: node --check public/app.js
       - run: npm run contracts:check
