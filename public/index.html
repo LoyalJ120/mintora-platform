@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=mainnet-collections-3">
+  <link rel="stylesheet" href="/styles.css?v=mintora-ui-20261203-2">
 </head>
 <body>
   <div class="shell">
@@ -25,9 +25,10 @@
 
     <main class="main">
       <header class="topbar">
-        <div><span class="eyebrow">CREATOR WORKSPACE</span><h1>Create your NFT</h1></div>
+        <div><h1>Create your NFT</h1></div>
         <div class="wallet-actions"><button id="connectBtn" class="wallet-btn"><span class="wallet-dot"></span> Connect wallet</button><button id="disconnectBtn" class="wallet-btn" type="button" hidden>Disconnect</button></div>
       </header>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
 
       <section class="intro">
         <div><div class="eyebrow">THE NFT CREATION STUDIO</div><h2>Turn your work into<br><em>something permanent.</em></h2><p>Upload your artwork, add its story, and mint it on-chain — all from one place.</p></div>
@@ -52,7 +53,7 @@
           <div class="field advanced">
             <label>Mintora Factory <span class="optional">CONFIGURED · ETHEREUM MAINNET</span></label>
             <div class="factory-value"><code id="factoryAddress">Loading…</code><span>Configured</span></div>
-            <small>Mintora automatically connects to its deployed Factory. You do not need to paste contract addresses or open Remix.</small>
+            <small>Mintora automatically connects to its deployed Factory. You do not need to paste contract addresses</small>
           </div>
 
           <div class="field" id="myCollections">
@@ -72,7 +73,6 @@
           <input id="contractAddress" type="hidden" value="">
           <button id="mintBtn" class="mint-btn" disabled><span>Upload & mint NFT</span><b>↗</b></button>
           <p class="fineprint">Your wallet signs and pays for the mint. Your NFT is sent directly to the connected wallet. Mintora never asks for your seed phrase or private key.</p>
-          <div id="status" class="status" role="status" aria-live="polite"></div>
         </div>
 
         <aside class="preview-column">
