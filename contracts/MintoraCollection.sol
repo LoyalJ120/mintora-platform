@@ -3,7 +3,11 @@ pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
-import "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol";
+interface IAggregatorV3 {
+    function latestRoundData() external view returns (
+        uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound
+    );
+}
 
 /**
  * Mintora creator-owned ERC-721 collection.
@@ -14,8 +18,8 @@ import "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.so
  */
 contract MintoraCollection is ERC721URIStorage, Ownable {
     address public constant FEE_RECIPIENT = 0x2f88c200659fe0faa33ad0cab69315ef94bf1e6d;
-    AggregatorV3Interface public constant ETH_USD_FEED =
-        AggregatorV3Interface(0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419);
+    IAggregatorV3 public constant ETH_USD_FEED =
+        IAggregatorV3(0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419);
 
     uint256 private _nextTokenId = 1;
     uint256 public mintCount;
@@ -31,7 +35,7 @@ contract MintoraCollection is ERC721URIStorage, Ownable {
         require(answer > 0 && updatedAt != 0 && block.timestamp - updatedAt <= 1 hours,
             "Mintora: stale ETH/USD price");
         // Chainlink ETH/USD feed has 8 decimals; output is in wei.
-        return (200 * 1e18 * 1e8) / uint256(answer) / 1e8;
+        return (2 * 1e18 * 1e8) / uint256(answer);
     }
 
     function safeMint(address to, string memory uri)
