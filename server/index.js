@@ -8,7 +8,7 @@ const app = express();
 const port = Number(process.env.PORT || 3000);
 const pinataJwt = process.env.PINATA_JWT;
 const gateway = process.env.PINATA_GATEWAY || '';
-const allowedOrigin = process.env.ALLOWED_ORIGIN || '*';
+const allowedOrigin = process.env.ALLOWED_ORIGIN || '';
 
 app.set('trust proxy', 1);
 const allowedOrigins = allowedOrigin.split(',').map(s => s.trim()).filter(Boolean);
