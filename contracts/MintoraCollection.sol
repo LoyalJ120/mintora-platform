@@ -5,15 +5,15 @@ import "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 
 /**
- * Mintora starter ERC-721 collection.
- * Public self-mint; the creator can mint only to their own wallet.
- * This source is not audited. Review and test before deploying to Mainnet.
+ * Mintora creator-owned ERC-721 collection.
+ * Starter implementation; not audited. Test on a testnet and obtain review
+ * before using with valuable assets or deploying to Mainnet.
  */
 contract MintoraCollection is ERC721URIStorage, Ownable {
     uint256 private _nextTokenId = 1;
 
-    constructor(address initialOwner)
-        ERC721("Mintora Collection", "MINT")
+    constructor(string memory collectionName, string memory collectionSymbol, address initialOwner)
+        ERC721(collectionName, collectionSymbol)
         Ownable(initialOwner)
     {}
 
@@ -21,8 +21,8 @@ contract MintoraCollection is ERC721URIStorage, Ownable {
         external
         returns (uint256 tokenId)
     {
+        require(msg.sender == owner(), "Mintora: creator only");
         require(to != address(0), "Mintora: zero address");
-        require(to == msg.sender, "Mintora: can only mint to yourself");
         require(bytes(uri).length > 0, "Mintora: empty token URI");
         tokenId = _nextTokenId++;
         _safeMint(to, tokenId);
