@@ -1,4 +1,5 @@
 import "@nomicfoundation/hardhat-ethers";
+import "@nomicfoundation/hardhat-chai-matchers";
 import "dotenv/config";
 
 /** Local compilation/testing by default. Mainnet deployment requires an RPC URL
