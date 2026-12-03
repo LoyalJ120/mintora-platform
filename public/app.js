@@ -20,7 +20,6 @@ const collectionAbi = [
   'event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)'
 ];
 
-$('factoryAddress').textContent = FACTORY_ADDRESS;
 
 function showStatus(message, type = '') {
   statusBox.textContent = message;
