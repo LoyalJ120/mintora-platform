@@ -155,8 +155,10 @@ function attachWalletEvents() {
   if (!rawWalletProvider || typeof rawWalletProvider.on !== 'function') return;
   rawWalletProvider.removeListener?.('accountsChanged', handleAccountsChanged);
   rawWalletProvider.removeListener?.('chainChanged', handleChainChanged);
+  rawWalletProvider.removeListener?.('disconnect', handleProviderDisconnect);
   rawWalletProvider.on('accountsChanged', handleAccountsChanged);
   rawWalletProvider.on('chainChanged', handleChainChanged);
+  rawWalletProvider.on('disconnect', handleProviderDisconnect);
 }
 
 async function handleAccountsChanged() {
@@ -522,6 +524,7 @@ function handleProviderDisconnect() {
   signer = null;
   provider = null;
   rawWalletProvider = null;
+  walletConnectSession = false;
   $('connectBtn').textContent = 'Connect wallet';
   $('disconnectBtn').hidden = true;
   $('creatorAddress').textContent = 'Your wallet';
@@ -529,4 +532,3 @@ function handleProviderDisconnect() {
   validateCollectionForm();
   validateForm();
 }
-loadApiStatus();
