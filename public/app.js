@@ -1,5 +1,19 @@
+import { connectInjectedWallet, ensureConfiguredNetwork } from './wallet.js';
+
 const $ = (id) => document.getElementById(id);
 let provider, rawWalletProvider, signer, walletAddress, selectedFile, imageUri, walletConnectSession = false;
+let appConfig = { network: 'mainnet', chainId: 1, uploadsConfigured: false };
+let appConfigPromise = Promise.resolve();
+
+function targetNetworkLabel() {
+  return Number(appConfig.chainId) === 31337 ? 'Hardhat Local' : 'Ethereum Mainnet';
+}
+function updateNetworkLabels() {
+  const local = Number(appConfig.chainId) === 31337;
+  if ($('networkLabel')) $('networkLabel').textContent = targetNetworkLabel();
+  if ($('factoryNetworkLabel')) $('factoryNetworkLabel').textContent = targetNetworkLabel().toUpperCase();
+  if ($('chainTag')) $('chainTag').textContent = local ? 'ETH · LOCAL' : 'ETH · MAINNET';
+}
 const statusBox = $('status');
 const factoryAbi = [
   'function createCollection(string name, string symbol) external returns (address)',
@@ -18,12 +32,21 @@ function shortAddress(value) { return value ? value.slice(0, 6) + '…' + value.
 const REOWN_PROJECT_ID = '46c71e6923633504eb255fc27d74fea1';
 async function connectWallet() {
   try {
+    await appConfigPromise;
     if (window.ethereum) {
       walletConnectSession = false;
       rawWalletProvider = window.ethereum;
-      provider = new ethers.BrowserProvider(rawWalletProvider, 'any');
-      await provider.send('eth_requestAccounts', []);
+      const session = await connectInjectedWallet({
+        ethersApi: window.ethers,
+        rawProvider: rawWalletProvider
+      });
+      provider = session.provider;
+      signer = session.signer;
+      walletAddress = session.address;
     } else {
+      if (Number(appConfig.chainId) !== 1) {
+        throw new Error('Hardhat Local requires MetaMask or another injected wallet on this computer. WalletConnect is used for Mainnet.');
+      }
       walletConnectSession = true;
       showStatus('Opening secure wallet connection…');
       const { EthereumProvider } = await import('https://esm.sh/@walletconnect/ethereum-provider@2.21.1');
@@ -41,19 +64,34 @@ async function connectWallet() {
         }
       });
       await rawWalletProvider.connect();
-      provider = new ethers.BrowserProvider(rawWalletProvider, 'any');
+      provider = new window.ethers.BrowserProvider(rawWalletProvider, 'any');
+      signer = await provider.getSigner();
+      walletAddress = await signer.getAddress();
     }
-    signer = await provider.getSigner();
-    walletAddress = await signer.getAddress();
+
     $('connectBtn').textContent = shortAddress(walletAddress);
     $('disconnectBtn').hidden = false;
     $('creatorAddress').textContent = shortAddress(walletAddress);
     showStatus('Wallet connected: ' + walletAddress, 'success');
     validateForm();
     const network = await provider.getNetwork();
-    if (network.chainId !== 1n) showStatus('Wallet connected. Please switch your wallet to Ethereum Mainnet before minting.', 'error');
-  } catch (e) { showStatus(e.message || 'Wallet connection was cancelled.', 'error'); }
+    if (network.chainId !== BigInt(appConfig.chainId)) {
+      showStatus('Wallet connected. Switch to ' + targetNetworkLabel() + ' before creating a collection or minting.', 'error');
+    }
+  } catch (e) {
+    provider = null;
+    rawWalletProvider = null;
+    signer = null;
+    walletAddress = null;
+    walletConnectSession = false;
+    $('connectBtn').textContent = 'Connect wallet';
+    $('disconnectBtn').hidden = true;
+    $('creatorAddress').textContent = 'Your wallet';
+    validateForm();
+    showStatus(e.message || 'Wallet connection was cancelled.', 'error');
+  }
 }
+
 $('connectBtn').addEventListener('click', connectWallet);
 $('disconnectBtn').addEventListener('click', async (event) => {
   event.preventDefault();
@@ -129,14 +167,14 @@ $('createCollectionBtn').addEventListener('click', async () => {
   const button = $('createCollectionBtn');
   button.disabled = true;
   try {
-    await ensureMainnet();
+    await ensureTargetNetwork();
     const factoryAddress = $('factoryAddress').value.trim();
     const code = await provider.getCode(factoryAddress);
     if (!code || code === '0x') throw new Error('No contract code found at this Factory address on Ethereum Mainnet.');
     showStatus('Confirm collection creation in your wallet. You will pay Ethereum gas.');
     const factory = new ethers.Contract(factoryAddress, factoryAbi, signer);
     const tx = await factory.createCollection($('collectionName').value.trim(), $('collectionSymbol').value.trim());
-    showStatus('Collection creation submitted. Waiting for Mainnet confirmation… ' + tx.hash);
+    showStatus('Collection creation submitted. Waiting for ' + targetNetworkLabel() + ' confirmation… ' + tx.hash);
     const receipt = await tx.wait();
     const iface = new ethers.Interface(factoryAbi);
     let collectionAddress = '';
@@ -182,20 +220,24 @@ function getAttributes() {
     return { trait_type: inputs[0].value.trim(), value: inputs[1].value.trim() };
   }).filter(a => a.trait_type && a.value);
 }
-async function ensureMainnet() {
-  const network = await provider.getNetwork();
-  if (network.chainId !== 1n) {
-    try { await rawWalletProvider.request({ method:'wallet_switchEthereumChain', params:[{ chainId:'0x1' }] }); }
-    catch (e) { throw new Error(e.code === 4902 ? 'Add Ethereum Mainnet to your wallet, then try again.' : 'Please switch your wallet to Ethereum Mainnet.'); }
-    provider = new ethers.BrowserProvider(rawWalletProvider, 'any'); signer = await provider.getSigner();
-  }
+async function ensureTargetNetwork() {
+  const session = await ensureConfiguredNetwork({
+    ethersApi: window.ethers,
+    rawProvider: rawWalletProvider,
+    provider,
+    signer,
+    chainId: appConfig.chainId
+  });
+  provider = session.provider;
+  signer = session.signer;
 }
+
 $('mintBtn').addEventListener('click', async () => {
   validateForm(); if ($('mintBtn').disabled) return;
   $('mintBtn').disabled = true;
   try {
     showStatus('1/3 — Uploading artwork to IPFS…');
-    await ensureMainnet();
+    await ensureTargetNetwork();
     const form = new FormData(); form.append('file', selectedFile);
     const uploadRes = await fetch('/api/upload', { method:'POST', body:form });
     const uploaded = await uploadRes.json();
@@ -225,15 +267,21 @@ $('mintBtn').addEventListener('click', async () => {
   } finally { validateForm(); }
 });
 
-fetch('/api/health').then(r=>r.json()).then(d => {
-  if (!d.uploadsConfigured) showStatus('Studio is in setup mode. Add PINATA_JWT to the server environment to enable IPFS uploads.');
-}).catch(()=>showStatus('Could not reach Mintora API. Check that the server is running.', 'error'));
-
-function handleAccountsChanged() {
-  walletAddress = null; signer = null;
-  $('connectBtn').textContent = 'Connect wallet';
-  $('creatorAddress').textContent = 'Your wallet';
-  validateForm();
-}
-window.ethereum?.on?.('accountsChanged', handleAccountsChanged);
-rawWalletProvider?.on?.('accountsChanged', handleAccountsChanged);
+appConfigPromise = (async () => {
+  try {
+    const response = await fetch('/api/health');
+    if (!response.ok) throw new Error('Health endpoint returned ' + response.status);
+    const health = await response.json();
+    appConfig = {
+      network: health.network || 'mainnet',
+      chainId: Number(health.chainId || 1),
+      uploadsConfigured: Boolean(health.uploadsConfigured)
+    };
+    updateNetworkLabels();
+    if (!appConfig.uploadsConfigured) {
+      showStatus('Studio is in setup mode. Add PINATA_JWT to the server environment to enable IPFS uploads.');
+    }
+  } catch (_error) {
+    showStatus('Could not read Mintora API configuration. Check that the server is running.', 'error');
+  }
+})();

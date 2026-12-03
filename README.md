@@ -6,6 +6,31 @@ Mintora is an NFT creation studio. Creators connect a wallet, upload artwork and
 
 The studio targets **Ethereum Mainnet (chain ID 1)**. Render hosts the web application and API; it does not deploy the Solidity contract. The Factory must be deployed separately once. Its Mainnet address is then entered in the **Mintora Factory** field in the studio.
 
+## Local development and safe end-to-end validation
+
+The example environment defaults to a local Hardhat development chain. This
+does not change Render's production environment or deploy anything to Ethereum.
+
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env`. Keep `NETWORK_NAME=hardhat-local` and
+   `CHAIN_ID=31337`; leave the Mainnet deployment fields blank.
+3. In terminal 1, run `npm run chain:local` and keep it running.
+4. In terminal 2, run `npm run contracts:deploy:local`. Copy the printed local
+   Factory address into Mintora's **Mintora Factory** field.
+5. In terminal 3, run `npm start` and open `http://localhost:3000`.
+6. Add the local network to MetaMask if prompted: RPC
+   `http://127.0.0.1:8545`, chain ID `31337`, currency `ETH`. Use only the
+   disposable development accounts printed by Hardhat. Never use a Mainnet
+   private key or send real funds to these local test accounts.
+7. To test actual IPFS uploads from your own machine, add a Pinata JWT to the
+   server-only `PINATA_JWT` variable in your local `.env`. Leave it blank to
+   keep uploads disabled; automated API tests use a mock and need no credentials.
+
+Run `npm test` to compile/test the contracts and run the application API and
+wallet-provider tests. The API tests use a mock Pinata client; wallet tests use
+a simulated EIP-1193 provider. They do not replace a manual MetaMask /
+WalletConnect QR test or a real Pinata upload test.
+
 ## Requirements
 
 - Node.js 20+
